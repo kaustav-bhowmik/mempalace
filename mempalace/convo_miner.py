@@ -352,16 +352,22 @@ def scan_convos(convo_dir: str, include_subagents: bool = False) -> list:
     ``sys.stderr`` with a ``  SKIP: <relative-path> (symlink)`` line so the
     caller can tell why an apparent conversation directory yielded no files.
 
-    By default, ``subagents/`` directories are skipped: Claude Code records
-    Explore/Plan/Grep subagent transcripts there, and on a typical workspace
-    they outweigh main session files ~80:1 (#1217). Pass
-    ``include_subagents=True`` to mine them anyway.
+    By default, directories named ``subagents`` are skipped: Claude Code
+    records Explore/Plan/Grep subagent transcripts there, and on typical
+    workspaces they outnumber main session files by one to two orders of
+    magnitude. Pass ``include_subagents=True`` to mine them anyway.
+
+    The match is case-insensitive on the directory name only (``subagents``
+    or ``Subagents``), so directories like ``mysubagents`` or
+    ``subagentsbackup`` are not affected.
     """
     convo_path = Path(convo_dir).expanduser().resolve()
     files = []
     for root, dirs, filenames in os.walk(convo_path):
         dirs[:] = [
-            d for d in dirs if d not in SKIP_DIRS and (include_subagents or d != "subagents")
+            d
+            for d in dirs
+            if d not in SKIP_DIRS and (include_subagents or d.lower() != "subagents")
         ]
         for filename in filenames:
             if filename.endswith(".meta.json"):
@@ -563,6 +569,7 @@ def mine_convos(
             limit=limit,
             dry_run=dry_run,
             extract_mode=extract_mode,
+            include_subagents=include_subagents,
         )
 
     with mine_palace_lock(palace_path):
@@ -574,6 +581,7 @@ def mine_convos(
             limit=limit,
             dry_run=dry_run,
             extract_mode=extract_mode,
+            include_subagents=include_subagents,
         )
 
 
@@ -585,6 +593,7 @@ def _mine_convos_impl(
     limit: int = 0,
     dry_run: bool = False,
     extract_mode: str = "exchange",
+    include_subagents: bool = False,
 ):
     from .config import MempalaceConfig
 
