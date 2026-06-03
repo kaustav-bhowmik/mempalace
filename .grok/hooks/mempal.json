@@ -1,11 +1,11 @@
-﻿{
+{
   "hooks": {
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"C:\\\\Users\\\\shawn\\\\Desktop\\\\mempalace\\\\hooks\\\\mempal_save_hook.sh\"",
+            "command": "bash \"hooks/mempal_save_hook.sh\"",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"C:\\\\Users\\\\shawn\\\\Desktop\\\\mempalace\\\\hooks\\\\mempal_precompact_hook.sh\"",
+            "command": "bash \"hooks/mempal_precompact_hook.sh\"",
             "timeout": 30
           }
         ]

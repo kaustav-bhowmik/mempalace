@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,8 +13,8 @@ PLUGIN_HOOKS_DIR = REPO_ROOT / ".claude-plugin" / "hooks"
 BASH = shutil.which("bash")
 
 pytestmark = pytest.mark.skipif(
-    BASH is None,
-    reason="bash required for Claude plugin hook wrapper tests",
+    BASH is None or sys.platform == "win32",
+    reason="bash required for Claude plugin hook wrapper tests (skipped on Windows due to WSL path translation issues in test invocation)",
 )
 
 SCRIPT_CASES = [

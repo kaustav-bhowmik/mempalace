@@ -1,0 +1,10 @@
+# Project-scoped MCP config for MemPalace
+# This makes the mempalace MCP server available in Grok when working in this dir.
+
+[mcp_servers.mempalace]
+command = "uv"
+args = ["run", "mempalace-mcp"]
+enabled = true
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+description = "MemPalace local memory palace - 19 tools for search, add, taxonomy, etc. (venv)"
