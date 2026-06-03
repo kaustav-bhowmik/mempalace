@@ -18,13 +18,13 @@ from collections import defaultdict
 from typing import Optional
 
 from .normalize import normalize
+from .vector_store import get_collection as _get_vector_store_collection
 from .palace import (
     NORMALIZE_VERSION,
     SKIP_DIRS,
     _metadata_matches_extract_mode,
     _validate_palace_fts5_after_mine,
     file_already_mined,
-    get_collection,
     mine_lock,
     mine_palace_lock,
     prefetch_mined_set,
@@ -603,7 +603,7 @@ def _mine_convos_impl(
         print("  DRY RUN — nothing will be filed")
     print(f"{'-' * 55}\n")
 
-    collection = get_collection(palace_path) if not dry_run else None
+    collection = _get_vector_store_collection(palace_path, create=True) if not dry_run else None
 
     # Bulk pre-fetch already-mined set in one paginated pass instead of
     # `len(files)` separate WHERE-source_file queries. On a 150k-drawer

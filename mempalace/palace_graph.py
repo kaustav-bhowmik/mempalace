@@ -12,7 +12,7 @@ Enables queries like:
   "Find all rooms connected to riley-college-apps"
   "What topics bridge wing_hardware and wing_myproject?"
 
-No external graph DB needed — built from ChromaDB metadata.
+No external graph DB needed — built from vector store metadata.
 """
 
 # PEP 604 (``str | None``) needs 3.10+ at runtime; the project still
@@ -89,7 +89,7 @@ def _get_collection(config=None):
 
 def build_graph(col=None, config=None):
     """
-    Build the palace graph from ChromaDB metadata.
+    Build the palace graph from vector store metadata.
 
     Returns cached result if fresh (within TTL). Cache is invalidated
     on writes via invalidate_graph_cache(). Thread-safe via _graph_cache_lock.

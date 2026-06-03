@@ -983,7 +983,8 @@ def cmd_repair(args):
         sys.exit(1)
 
     print(f"\n  Repair complete. {filed} drawers rebuilt.")
-    print(f"  Backup saved at {backup_path}")
+    if backup_path:
+        print(f"  Backup saved at {backup_path}")
     print(f"\n{'=' * 55}\n")
 
 
@@ -1029,7 +1030,8 @@ def cmd_compress(args):
     from .dialect import Dialect
     from .palace import get_closets_collection
 
-    palace_path = os.path.expanduser(args.palace) if args.palace else MempalaceConfig().palace_path
+    cfg = MempalaceConfig()
+    palace_path = os.path.expanduser(args.palace) if args.palace else cfg.palace_path
 
     # Load dialect (with optional entity config)
     config_path = args.config
