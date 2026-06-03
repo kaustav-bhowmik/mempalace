@@ -80,15 +80,18 @@ if [ -z "$MEMPAL_PYTHON_BIN" ] || [ ! -x "$MEMPAL_PYTHON_BIN" ]; then
 fi
 
 # Resolve the mempalace CLI command (for `mempalace mine` calls).
-# Supports local dev .venv on Windows (when hook runs under WSL/Git bash).
-# Computes from hook location so it works regardless of cwd.
+# Supports local dev .venv on Windows (Scripts/mempalace.exe) and Unix/macOS (.venv/bin/mempalace).
+# Computes from hook location (BASH_SOURCE) so it works regardless of cwd.
 # Falls back to bare "mempalace" (assumes on PATH, e.g. after `uv tool install` or global).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-VENV_MEMPALACE="$PROJECT_ROOT/.venv/Scripts/mempalace.exe"
+VENV_MEMPALACE_UNIX="$PROJECT_ROOT/.venv/bin/mempalace"
+VENV_MEMPALACE_WIN="$PROJECT_ROOT/.venv/Scripts/mempalace.exe"
 if [ -z "$MEM_PALACE_CMD" ]; then
-    if [ -x "$VENV_MEMPALACE" ]; then
-        MEM_PALACE_CMD="$VENV_MEMPALACE"
+    if [ -x "$VENV_MEMPALACE_UNIX" ]; then
+        MEM_PALACE_CMD="$VENV_MEMPALACE_UNIX"
+    elif [ -x "$VENV_MEMPALACE_WIN" ]; then
+        MEM_PALACE_CMD="$VENV_MEMPALACE_WIN"
     else
         MEM_PALACE_CMD="mempalace"
     fi
