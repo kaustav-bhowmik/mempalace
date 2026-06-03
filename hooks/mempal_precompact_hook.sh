@@ -1,5 +1,5 @@
 #!/bin/bash
-# MEMPALACE PRE-COMPACT HOOK â€” Emergency save before compaction
+# MEMPALACE PRE-COMPACT HOOK — Emergency save before compaction
 #
 # Claude Code "PreCompact" hook. Fires RIGHT BEFORE the conversation
 # gets compressed to free up context window space.
@@ -10,7 +10,7 @@
 #
 # Unlike the save hook (which gates on a message-count threshold and on
 # MEMPAL_VERBOSE), this runs the mine synchronously on every PreCompact
-# event â€” compaction is always worth saving before. The hook itself
+# event — compaction is always worth saving before. The hook itself
 # returns ``{}`` so it does not emit a ``decision: block`` to Claude
 # Code; the "always run" semantics live in the mine call, not in the
 # Stop-hook block protocol.
@@ -39,20 +39,20 @@
 # === HOW IT WORKS ===
 #
 # Claude Code sends JSON on stdin with:
-#   session_id      â€” unique session identifier
-#   transcript_path â€” path to the JSONL transcript file
+#   session_id      — unique session identifier
+#   transcript_path — path to the JSONL transcript file
 #
 # The hook runs the transcript mine synchronously (the foreground
 # ``mempalace mine`` call below blocks until it returns), then prints
 # ``{}`` to stdout so Claude Code proceeds with the compaction. We do
-# not emit a ``decision: block`` to the hook protocol â€” the
+# not emit a ``decision: block`` to the hook protocol — the
 # "always save before compaction" guarantee is provided by the
 # synchronous mine, not by the Stop-hook block contract.
 #
 # === MEMPALACE CLI ===
 # The hook ALWAYS mines the active conversation transcript synchronously
 # before compaction (via `mempalace mine <transcript-dir> --mode convos`).
-# MEMPAL_DIR is an *additional*, optional target for project files â€” it
+# MEMPAL_DIR is an *additional*, optional target for project files — it
 # does not replace the conversation mine.
 
 STATE_DIR="$HOME/.mempalace/hook_state"
@@ -60,12 +60,12 @@ mkdir -p "$STATE_DIR"
 
 # Optional: project directory (code / notes / docs) to also mine before
 # compaction. Mined with `--mode projects`. The conversation transcript
-# is always mined regardless â€” this is purely additive.
+# is always mined regardless — this is purely additive.
 # Example: MEMPAL_DIR="$HOME/projects/my_app"
 MEMPAL_DIR=""
 
 # Resolve the Python interpreter. Same contract as mempal_save_hook.sh:
-# MEMPAL_PYTHON (explicit override) â†’ $(command -v python3) â†’ bare python3.
+# MEMPAL_PYTHON (explicit override) → $(command -v python3) → bare python3.
 MEMPAL_PYTHON_BIN="${MEMPAL_PYTHON:-}"
 if [ -z "$MEMPAL_PYTHON_BIN" ] || [ ! -x "$MEMPAL_PYTHON_BIN" ]; then
     MEMPAL_PYTHON_BIN="$(command -v python3 2>/dev/null || echo python3)"
@@ -86,7 +86,7 @@ if [ -z "$MEM_PALACE_CMD" ]; then
     fi
 fi
 
-# â”€â”€ Silent mode / opt-out â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Silent mode / opt-out ──────────────────────────────────────────────
 # Set MEMPALACE_HOOKS_AUTO_SAVE=false to disable auto-save blocking entirely.
 if [ -n "$MEMPALACE_HOOKS_AUTO_SAVE" ]; then
     case "$MEMPALACE_HOOKS_AUTO_SAVE" in
@@ -174,7 +174,7 @@ if [ -n "$INPUT" ] && [ "$_MEMPAL_PARSE_MARKER" != "__MEMPAL_PARSE_OK__" ]; then
     # the bound. ``set -o pipefail`` is not enabled in this script so the
     # natural SIGPIPE-on-printf from ``head`` closing stdin is absorbed.
     # ``umask 077`` in the subshell creates last_input.log at mode 0600
-    # atomically â€” the ``chmod 600`` below stays as belt-and-suspenders.
+    # atomically — the ``chmod 600`` below stays as belt-and-suspenders.
     ( umask 077 && printf '%s' "$INPUT" | head -c 4096 > "$STATE_DIR/last_input.log" )
     chmod 600 "$STATE_DIR/last_input.log" 2>/dev/null
 fi
@@ -201,9 +201,9 @@ is_valid_transcript_path() {
 echo "[$(date '+%H:%M:%S')] PRE-COMPACT triggered for session $SESSION_ID" >> "$STATE_DIR/hook.log"
 
 # Run ingest synchronously so memories land before compaction. Two
-# independent targets â€” both run if both are set:
-#   1. TRANSCRIPT_PATH (from Claude Code) â†’ parent dir, --mode convos
-#   2. MEMPAL_DIR â†’ --mode projects
+# independent targets — both run if both are set:
+#   1. TRANSCRIPT_PATH (from Claude Code) → parent dir, --mode convos
+#   2. MEMPAL_DIR → --mode projects
 if is_valid_transcript_path "$TRANSCRIPT_PATH" && [ -f "$TRANSCRIPT_PATH" ]; then
     "$MEM_PALACE_CMD" mine "$(dirname "$TRANSCRIPT_PATH")" --mode convos \
         >> "$STATE_DIR/hook.log" 2>&1
@@ -216,6 +216,6 @@ if [ -n "$MEMPAL_DIR" ] && [ -d "$MEMPAL_DIR" ]; then
         >> "$STATE_DIR/hook.log" 2>&1
 fi
 
-# Silent: return empty JSON to not block. "decision": "allow" is invalid â€”
+# Silent: return empty JSON to not block. "decision": "allow" is invalid —
 # only "block" or {} are recognized.
 echo '{}'
