@@ -1,0 +1,31 @@
+{
+  "name": "mempalace",
+  "displayName": "MemPalace",
+  "version": "3.4.0",
+  "description": "Give your AI a memory — mine projects and conversations into a searchable palace. 30 MCP tools, auto-save hooks, and guided setup.",
+  "author": {
+    "name": "milla-jovovich"
+  },
+  "homepage": "https://github.com/MemPalace/mempalace",
+  "repository": "https://github.com/MemPalace/mempalace",
+  "license": "MIT",
+  "logo": ".cursor-plugin/assets/logo.svg",
+  "keywords": [
+    "memory",
+    "ai",
+    "mcp",
+    "chromadb",
+    "palace",
+    "search",
+    "verbatim"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "memory",
+    "mcp",
+    "hooks"
+  ],
+  "skills": ".cursor-plugin/skills/",
+  "hooks": ".cursor-plugin/hooks/hooks.json",
+  "mcpServers": ".cursor-plugin/mcp.json"
+}
