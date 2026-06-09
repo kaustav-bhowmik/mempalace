@@ -3,7 +3,7 @@ Hook logic for MemPalace — Python implementation of session-start, stop, and p
 
 Reads JSON from stdin, outputs JSON to stdout.
 Supported hooks: session-start, stop, precompact
-Supported harnesses: claude-code, codex (extensible to cursor, gemini, etc.)
+Supported harnesses: claude-code, codex, grok (extensible to cursor, gemini, etc.)
 """
 
 import hashlib
@@ -742,7 +742,7 @@ def _ingest_transcript(transcript_path: str):
         pass
 
 
-SUPPORTED_HARNESSES = {"claude-code", "codex"}
+SUPPORTED_HARNESSES = {"claude-code", "codex", "grok"}
 
 
 def _diary_agent_for_harness(harness: str) -> str:
@@ -764,10 +764,18 @@ def _parse_harness_input(data: dict, harness: str) -> dict:
     if harness not in SUPPORTED_HARNESSES:
         print(f"Unknown harness: {harness}", file=sys.stderr)
         sys.exit(1)
+    # Support both Claude/Cursor style (snake) and Grok native (camelCase) keys.
+    # Grok project hooks and native .grok-plugin hooks may receive native envelope;
+    # the compat layer for .claude-plugin loaded under Grok normalizes to snake.
+    sid = data.get("session_id") or data.get("sessionId") or data.get("session_id", "unknown")
+    sha = data.get("stop_hook_active")
+    if sha is None:
+        sha = data.get("stopHookActive", False)
+    tp = data.get("transcript_path") or data.get("transcriptPath", "")
     return {
-        "session_id": _sanitize_session_id(str(data.get("session_id", "unknown"))),
-        "stop_hook_active": data.get("stop_hook_active", False),
-        "transcript_path": str(data.get("transcript_path", "")),
+        "session_id": _sanitize_session_id(str(sid)),
+        "stop_hook_active": sha,
+        "transcript_path": str(tp),
     }
 
 

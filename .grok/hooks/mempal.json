@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"hooks/mempal_save_hook.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"hooks/mempal_precompact_hook.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

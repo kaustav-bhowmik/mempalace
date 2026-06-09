@@ -71,6 +71,24 @@ if [ -z "$MEMPAL_PYTHON_BIN" ] || [ ! -x "$MEMPAL_PYTHON_BIN" ]; then
     MEMPAL_PYTHON_BIN="$(command -v python3 2>/dev/null || echo python3)"
 fi
 
+# Resolve the mempalace CLI command (for `mempalace mine` calls).
+# Supports local dev .venv on Windows (Scripts/mempalace.exe) and Unix/macOS (.venv/bin/mempalace).
+# Computes from hook location (BASH_SOURCE) so it works regardless of cwd.
+# Falls back to bare "mempalace" (assumes on PATH, e.g. after `uv tool install` or global).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+VENV_MEMPALACE_UNIX="$PROJECT_ROOT/.venv/bin/mempalace"
+VENV_MEMPALACE_WIN="$PROJECT_ROOT/.venv/Scripts/mempalace.exe"
+if [ -z "$MEM_PALACE_CMD" ]; then
+    if [ -x "$VENV_MEMPALACE_UNIX" ]; then
+        MEM_PALACE_CMD="$VENV_MEMPALACE_UNIX"
+    elif [ -x "$VENV_MEMPALACE_WIN" ]; then
+        MEM_PALACE_CMD="$VENV_MEMPALACE_WIN"
+    else
+        MEM_PALACE_CMD="mempalace"
+    fi
+fi
+
 # ── Silent mode / opt-out ──────────────────────────────────────────────
 # Set MEMPALACE_HOOKS_AUTO_SAVE=false to disable auto-save blocking entirely.
 if [ -n "$MEMPALACE_HOOKS_AUTO_SAVE" ]; then
@@ -190,14 +208,14 @@ echo "[$(date '+%H:%M:%S')] PRE-COMPACT triggered for session $SESSION_ID" >> "$
 #   1. TRANSCRIPT_PATH (from Claude Code) → parent dir, --mode convos
 #   2. MEMPAL_DIR → --mode projects
 if is_valid_transcript_path "$TRANSCRIPT_PATH" && [ -f "$TRANSCRIPT_PATH" ]; then
-    mempalace mine "$(dirname "$TRANSCRIPT_PATH")" --mode convos \
+    "$MEM_PALACE_CMD" mine "$(dirname "$TRANSCRIPT_PATH")" --mode convos \
         >> "$STATE_DIR/hook.log" 2>&1
 elif [ -n "$TRANSCRIPT_PATH" ]; then
     echo "[$(date '+%H:%M:%S')] Skipping invalid transcript path: $TRANSCRIPT_PATH" \
         >> "$STATE_DIR/hook.log"
 fi
 if [ -n "$MEMPAL_DIR" ] && [ -d "$MEMPAL_DIR" ]; then
-    mempalace mine "$MEMPAL_DIR" --mode projects \
+    "$MEM_PALACE_CMD" mine "$MEMPAL_DIR" --mode projects \
         >> "$STATE_DIR/hook.log" 2>&1
 fi
 

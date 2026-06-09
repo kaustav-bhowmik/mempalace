@@ -38,3 +38,11 @@ venv/
 *.sqlite3-journal
 .envrc
 .review-logs
+
+# Allow project hook wiring files (for Claude/Grok/Cursor auto hooks)
+!/.claude/settings*.json
+!/.grok/hooks/*.json
+
+# MemPalace per-project files (issue #185)
+mempalace.yaml
+entities.json

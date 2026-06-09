@@ -1,0 +1,6 @@
+{
+  "mempalace": {
+    "command": "uv",
+    "args": ["run", "mempalace-mcp"]
+  }
+}
