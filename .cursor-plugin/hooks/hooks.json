@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/.cursor-plugin/hooks/mempal-hook.sh\" stop"
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/.cursor-plugin/hooks/mempal-hook.sh\" precompact"
+      }
+    ]
+  }
+}
